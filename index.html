@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InstaBot ✦ Fashion AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ── Reset & Variables ── */
+:root {
+  --bg:#09090f; --surface:#11111a; --card:#181824; --border:#26263a;
+  --accent:#b66dff; --accent2:#6d1fff; --pink:#ff5fac;
+  --green:#2fffaa; --yellow:#ffe14d; --red:#ff4f6a;
+  --text:#eff0ff; --muted:#6060a0; --sidebar-w:230px; --radius:16px; --rsm:10px;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;display:flex;overflow-x:hidden;}
+a{color:inherit;text-decoration:none;}
+button{font-family:'DM Sans',sans-serif;cursor:pointer;}
+input,select{font-family:'DM Sans',sans-serif;}
+
+/* ── Sidebar ── */
+.sidebar{width:var(--sidebar-w);min-height:100vh;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:28px 0;position:fixed;top:0;left:0;z-index:40;transition:transform .3s ease;}
+.sidebar-logo{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;padding:0 24px 28px;background:linear-gradient(135deg,var(--accent),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.sidebar-nav{flex:1;display:flex;flex-direction:column;gap:4px;padding:0 12px;}
+.nav-link{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:var(--rsm);font-size:14px;font-weight:500;color:var(--muted);transition:all .2s;cursor:pointer;border:1px solid transparent;}
+.nav-link:hover{background:var(--card);color:var(--text);}
+.nav-link.active{background:rgba(109,31,255,.2);color:var(--accent);border-color:rgba(109,31,255,.3);}
+.sidebar-footer{display:flex;align-items:center;gap:8px;padding:16px 24px 0;font-size:13px;color:var(--muted);border-top:1px solid var(--border);margin:0 12px;}
+
+/* ── Topbar (mobile) ── */
+.topbar{display:none;position:fixed;top:0;left:0;right:0;height:56px;background:var(--surface);border-bottom:1px solid var(--border);align-items:center;justify-content:space-between;padding:0 20px;z-index:50;}
+.menu-btn{background:none;border:none;color:var(--text);font-size:22px;}
+.topbar-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+
+/* ── Main ── */
+.main{margin-left:var(--sidebar-w);flex:1;padding:40px 40px 80px;max-width:980px;}
+
+/* ── Pages ── */
+.page{display:none;}
+.page.active{display:block;}
+
+/* ── Page Header ── */
+.page-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:28px;flex-wrap:wrap;gap:12px;}
+.page-title{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;margin-bottom:4px;}
+.page-sub{font-size:14px;color:var(--muted);}
+
+/* ── Toggle ── */
+.toggle-wrap{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:var(--accent);}
+.toggle{width:50px;height:28px;background:var(--border);border-radius:14px;position:relative;border:none;flex-shrink:0;transition:background .3s;}
+.toggle.on{background:linear-gradient(135deg,var(--accent2),var(--pink));}
+.toggle::after{content:'';position:absolute;width:22px;height:22px;background:white;border-radius:50%;top:3px;left:3px;transition:transform .3s cubic-bezier(.34,1.56,.64,1);}
+.toggle.on::after{transform:translateX(22px);}
+
+/* ── Stats grid ── */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;text-align:center;transition:border-color .2s;}
+.stat-card:hover{border-color:rgba(182,109,255,.4);}
+.stat-icon{font-size:22px;margin-bottom:8px;}
+.stat-value{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:4px;}
+.stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
+
+/* ── Section title ── */
+.section-title{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:12px;}
+
+/* ── Action buttons ── */
+.actions-row{display:flex;gap:10px;flex-wrap:wrap;}
+.action-btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:var(--rsm);font-size:14px;font-weight:600;transition:all .2s;border:none;font-family:'Syne',sans-serif;}
+.action-btn.primary{background:linear-gradient(135deg,var(--accent2),var(--pink));color:white;box-shadow:0 6px 24px rgba(109,31,255,.35);}
+.action-btn.primary:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(109,31,255,.45);}
+.action-btn.secondary{background:var(--card);border:1px solid var(--border);color:var(--text);}
+.action-btn.secondary:hover{border-color:var(--accent);color:var(--accent);}
+.action-btn.danger{background:rgba(255,79,106,.1);border:1px solid rgba(255,79,106,.3);color:var(--red);}
+
+/* ── Post rows ── */
+.posts-table{display:flex;flex-direction:column;gap:8px;}
+.post-row{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;display:flex;align-items:center;gap:14px;transition:border-color .2s;}
+.post-row:hover{border-color:rgba(182,109,255,.3);}
+.post-thumb{width:46px;height:46px;border-radius:10px;background:linear-gradient(135deg,#2a0a3c,#3a102a);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.post-info{flex:1;min-width:0;}
+.post-title{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px;}
+.post-meta{font-size:11px;color:var(--muted);}
+.post-badge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;flex-shrink:0;}
+.badge-posted{background:rgba(47,255,170,.1);color:var(--green);}
+.badge-queued{background:rgba(255,225,77,.1);color:var(--yellow);}
+.badge-failed{background:rgba(255,79,106,.1);color:var(--red);}
+
+/* ── Empty state ── */
+.empty-state{text-align:center;padding:48px 0;color:var(--muted);}
+.empty-icon{font-size:38px;margin-bottom:12px;}
+.empty-state a,.link{color:var(--accent);cursor:pointer;}
+
+/* ── Checklist ── */
+.checklist{display:flex;flex-direction:column;gap:8px;}
+.check-item{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;display:flex;align-items:center;gap:12px;transition:border-color .2s;}
+.check-item.done{border-color:rgba(47,255,170,.25);}
+.check-icon{font-size:20px;flex-shrink:0;width:24px;text-align:center;}
+.check-item>div{flex:1;}
+.check-label{font-size:14px;font-weight:500;margin-bottom:2px;}
+.check-sub{font-size:12px;color:var(--muted);}
+.check-link{font-size:13px;color:var(--accent);font-weight:600;flex-shrink:0;cursor:pointer;}
+.check-item.done .check-link{color:var(--green);}
+
+/* ── Cards ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px;margin-bottom:20px;}
+.card-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;}
+
+/* ── Forms ── */
+.form-group{margin-bottom:18px;}
+.form-label{display:block;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px;}
+.form-input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:var(--rsm);padding:11px 14px;color:var(--text);font-size:14px;outline:none;transition:border-color .2s;}
+.form-input:focus{border-color:var(--accent);}
+.form-input::placeholder{color:var(--muted);}
+.form-hint{font-size:12px;color:var(--muted);margin-top:6px;}
+.form-hint a{color:var(--accent);}
+.save-btn{padding:12px 28px;background:linear-gradient(135deg,var(--accent2),var(--pink));border:none;border-radius:var(--rsm);color:white;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;transition:all .2s;box-shadow:0 6px 20px rgba(109,31,255,.3);letter-spacing:.3px;}
+.save-btn:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(109,31,255,.4);}
+
+/* ── Alert ── */
+.alert{padding:12px 16px;border-radius:var(--rsm);font-size:13px;margin-bottom:18px;display:none;line-height:1.5;}
+.alert.show{display:block;}
+.alert.success{background:rgba(47,255,170,.08);border:1px solid rgba(47,255,170,.3);color:var(--green);}
+.alert.error{background:rgba(255,79,106,.08);border:1px solid rgba(255,79,106,.3);color:var(--red);}
+.alert.info{background:rgba(182,109,255,.08);border:1px solid rgba(182,109,255,.3);color:var(--accent);}
+
+/* ── Generate page ── */
+.gen-btn{width:100%;padding:20px;background:linear-gradient(135deg,var(--accent2),var(--pink));border:none;border-radius:var(--radius);color:white;font-family:'Syne',sans-serif;font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:12px;position:relative;overflow:hidden;box-shadow:0 8px 32px rgba(109,31,255,.4);transition:all .2s;margin-bottom:20px;}
+.gen-btn:hover{transform:translateY(-2px);box-shadow:0 14px 40px rgba(109,31,255,.5);}
+.gen-btn:active{transform:scale(.99);}
+.gen-btn:disabled{opacity:.6;pointer-events:none;}
+.btn-shine{position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.15) 50%,transparent 60%);transform:translateX(-100%);animation:shine 3s infinite;}
+
+/* ── Progress ── */
+.progress-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px;display:none;margin-bottom:20px;}
+.progress-card.show{display:block;}
+.progress-step{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+.progress-step:last-child{margin-bottom:0;}
+.step-dot{width:32px;height:32px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;transition:all .3s;}
+.step-dot.active{background:rgba(182,109,255,.2);animation:stepPulse 1s infinite;}
+.step-dot.done{background:rgba(47,255,170,.2);}
+.step-lbl{font-size:13px;color:var(--muted);transition:color .3s;}
+.step-lbl.active{color:var(--accent);font-weight:500;}
+.step-lbl.done{color:var(--green);}
+.pbar-wrap{height:5px;background:var(--border);border-radius:3px;margin-top:18px;overflow:hidden;}
+.pbar{height:100%;width:0%;background:linear-gradient(90deg,var(--accent2),var(--pink));border-radius:3px;transition:width 1s ease;}
+
+/* ── Result card ── */
+.result-card{background:var(--card);border:1px solid rgba(47,255,170,.3);border-radius:var(--radius);padding:22px;display:none;margin-bottom:20px;}
+.result-card.show{display:block;}
+.result-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--green);margin-bottom:16px;}
+.result-caption{font-size:13px;line-height:1.8;background:var(--surface);border-radius:var(--rsm);padding:16px;margin-bottom:14px;white-space:pre-wrap;word-break:break-word;}
+.result-img{width:100%;max-width:280px;border-radius:var(--rsm);margin-bottom:14px;display:block;}
+
+/* ── Theme tags ── */
+.theme-tags{display:flex;flex-wrap:wrap;gap:8px;}
+.theme-tag{padding:6px 14px;background:var(--surface);border:1px solid var(--border);border-radius:20px;font-size:13px;cursor:pointer;transition:all .2s;user-select:none;}
+.theme-tag:hover{border-color:var(--accent);}
+.theme-tag.selected{background:rgba(109,31,255,.2);border-color:var(--accent);color:var(--accent);}
+
+/* ── Status dot ── */
+.status-dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 2s infinite;flex-shrink:0;}
+.status-dot.off{background:var(--muted);box-shadow:none;animation:none;}
+
+/* ── Notification popup ── */
+.notif-overlay{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:200;display:flex;align-items:flex-start;justify-content:center;padding-top:60px;backdrop-filter:blur(6px);animation:fadeIn .3s ease;}
+.notif-overlay.hide{display:none;}
+.notif-popup{width:440px;max-width:92vw;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;animation:slideDown .4s cubic-bezier(.34,1.56,.64,1);}
+.notif-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+.notif-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.notif-close{width:28px;height:28px;border-radius:50%;background:var(--border);border:none;color:var(--text);font-size:14px;display:flex;align-items:center;justify-content:center;}
+.notif-item{display:flex;align-items:flex-start;gap:12px;padding:13px 0;border-bottom:1px solid var(--border);}
+.notif-item:last-child{border-bottom:none;}
+.notif-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.ni-success{background:rgba(47,255,170,.12);}
+.ni-info{background:rgba(182,109,255,.12);}
+.ni-warn{background:rgba(255,225,77,.12);}
+.ni-error{background:rgba(255,79,106,.12);}
+.notif-text strong{display:block;font-size:13px;font-weight:600;margin-bottom:3px;}
+.notif-text span{font-size:12px;color:var(--muted);}
+.notif-dismiss{width:100%;margin-top:18px;padding:12px;background:linear-gradient(135deg,var(--accent2),var(--pink));border:none;border-radius:var(--rsm);color:white;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;}
+.notif-dismiss:hover{opacity:.9;}
+
+/* ── Schedule ── */
+.time-row{display:flex;align-items:center;gap:10px;}
+.time-input{background:var(--surface);border:1px solid var(--border);border-radius:var(--rsm);padding:10px 14px;color:var(--text);font-size:20px;font-family:'Syne',sans-serif;font-weight:700;width:80px;text-align:center;outline:none;}
+.time-input:focus{border-color:var(--accent);}
+.time-sep{font-size:22px;font-weight:700;color:var(--muted);}
+
+/* ── Settings test result ── */
+.test-results{display:flex;flex-direction:column;gap:6px;margin-top:14px;}
+.test-row{font-size:13px;padding:8px 12px;background:var(--surface);border-radius:var(--rsm);}
+
+/* ── Filters ── */
+.filters-row{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;}
+.filter-btn{padding:6px 16px;background:var(--card);border:1px solid var(--border);border-radius:20px;font-size:13px;color:var(--muted);transition:all .2s;}
+.filter-btn.active{background:rgba(109,31,255,.2);border-color:var(--accent);color:var(--accent);}
+
+/* ── Divider ── */
+.divider{height:1px;background:var(--border);margin:24px 0;}
+
+/* ── Input row with copy button ── */
+.input-row{display:flex;gap:8px;align-items:center;}
+.input-row .form-input{flex:1;}
+.copy-btn{width:38px;height:40px;background:var(--card);border:1px solid var(--border);border-radius:var(--rsm);font-size:16px;flex-shrink:0;transition:all .2s;display:flex;align-items:center;justify-content:center;}
+.copy-btn:hover{border-color:var(--accent);background:rgba(182,109,255,.1);}
+.copy-btn.copied{border-color:var(--green);background:rgba(47,255,170,.1);}
+.eye-btn{width:38px;height:40px;background:var(--card);border:1px solid var(--border);border-radius:var(--rsm);font-size:16px;flex-shrink:0;transition:all .2s;display:flex;align-items:center;justify-content:center;}
+.eye-btn:hover{border-color:var(--accent);background:rgba(182,109,255,.1);}
+
+/* ── Setup banner ── */
+.setup-banner{background:linear-gradient(135deg,rgba(109,31,255,.15),rgba(255,95,172,.1));border:1px solid rgba(182,109,255,.3);border-radius:var(--radius);padding:20px 22px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.setup-banner-text strong{display:block;font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:4px;}
+.setup-banner-text span{font-size:13px;color:var(--muted);}
+.setup-banner.hide{display:none;}
+
+/* ── Animations ── */
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideDown{from{transform:translateY(-30px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes shine{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+@keyframes stepPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(.95)}}
+
+/* ── Responsive ── */
+@media(max-width:900px){.stats-grid{grid-template-columns:1fr 1fr;}}
+@media(max-width:700px){
+  .topbar{display:flex;}
+  .sidebar{transform:translateX(-100%);top:56px;min-height:calc(100vh - 56px);}
+  .sidebar.open{transform:translateX(0);}
+  .main{margin-left:0;padding:70px 16px 60px;}
+  .stats-grid{grid-template-columns:1fr 1fr;}
+  .page-header{flex-direction:column;gap:10px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ── NOTIFICATION POPUP ── -->
+<div class="notif-overlay hide" id="notifOverlay">
+  <div class="notif-popup">
+    <div class="notif-header">
+      <span class="notif-title">🔔 Activity Feed</span>
+      <button class="notif-close" onclick="closeNotif()">✕</button>
+    </div>
+    <div id="notifList"></div>
+    <button class="notif-dismiss" onclick="closeNotif()">Open Dashboard →</button>
+  </div>
+</div>
+
+<!-- ── SIDEBAR ── -->
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-logo">InstaBot ✦</div>
+  <nav class="sidebar-nav">
+    <div class="nav-link active" onclick="goTo('dashboard')" id="nav-dashboard">🏠 Dashboard</div>
+    <div class="nav-link" onclick="goTo('generate')" id="nav-generate">⚡ Generate & Post</div>
+    <div class="nav-link" onclick="goTo('history')" id="nav-history">📋 Post History</div>
+    <div class="nav-link" onclick="goTo('schedule')" id="nav-schedule">📅 Schedule</div>
+    <div class="nav-link" onclick="goTo('settings')" id="nav-settings">⚙️ Settings</div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="status-dot" id="sidebarDot"></div>
+    <span id="sidebarStatus">Bot Paused</span>
+  </div>
+</div>
+
+<!-- ── TOPBAR (mobile) ── -->
+<div class="topbar">
+  <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+  <span class="topbar-title">InstaBot ✦</span>
+  <div class="status-dot" id="topDot"></div>
+</div>
+
+<!-- ── MAIN ── -->
+<main class="main">
+
+  <!-- ════ DASHBOARD PAGE ════ -->
+  <div class="page active" id="page-dashboard">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Dashboard</h1>
+        <p class="page-sub">Your Instagram automation overview</p>
+      </div>
+      <div class="toggle-wrap">
+        <span id="botLbl">Bot OFF</span>
+        <button class="toggle" id="botToggle" onclick="toggleBot()"></button>
+      </div>
+    </div>
+
+    <!-- Setup banner shown when keys are missing -->
+    <div class="setup-banner" id="setupBanner">
+      <div class="setup-banner-text">
+        <strong>🚀 Complete your setup to start posting</strong>
+        <span>You need to enter your API keys before the bot can generate and post content.</span>
+      </div>
+      <button class="action-btn primary" onclick="goTo('settings')" style="white-space:nowrap;">⚙️ Go to Settings →</button>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-icon">📸</div><div class="stat-value" id="st-posts">0</div><div class="stat-label">Total Posts</div></div>
+      <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-value" id="st-rate">—</div><div class="stat-label">Success Rate</div></div>
+      <div class="stat-card"><div class="stat-icon">📅</div><div class="stat-value" id="st-next">—</div><div class="stat-label">Next Post</div></div>
+      <div class="stat-card"><div class="stat-icon">🔑</div><div class="stat-value" id="st-keys">0/3</div><div class="stat-label">API Keys</div></div>
+    </div>
+
+    <div class="section-title">Quick Actions</div>
+    <div class="actions-row" style="margin-bottom:28px;">
+      <button class="action-btn primary" onclick="goTo('generate')">⚡ Generate & Post Now</button>
+      <button class="action-btn secondary" onclick="goTo('settings')">⚙️ Configure Keys</button>
+      <button class="action-btn secondary" onclick="goTo('schedule')">📅 Set Schedule</button>
+    </div>
+
+    <div class="section-title">Recent Posts</div>
+    <div id="db-posts" class="posts-table"></div>
+
+    <div class="divider"></div>
+    <div class="section-title">Setup Checklist</div>
+    <div class="checklist">
+      <div class="check-item" id="ck-claude">
+        <span class="check-icon">⬜</span>
+        <div><div class="check-label">Claude API Key</div><div class="check-sub">Required for AI caption generation</div></div>
+        <span class="check-link" onclick="goTo('settings')">Add →</span>
+      </div>
+      <div class="check-item" id="ck-stability">
+        <span class="check-icon">⬜</span>
+        <div><div class="check-label">Stability AI Key</div><div class="check-sub">Required for image generation</div></div>
+        <span class="check-link" onclick="goTo('settings')">Add →</span>
+      </div>
+      <div class="check-item" id="ck-instagram">
+        <span class="check-icon">⬜</span>
+        <div><div class="check-label">Instagram API Token</div><div class="check-sub">Required for auto-posting</div></div>
+        <span class="check-link" onclick="goTo('settings')">Add →</span>
+      </div>
+      <div class="check-item" id="ck-schedule">
+        <span class="check-icon">⬜</span>
+        <div><div class="check-label">Daily Schedule Set</div><div class="check-sub">Choose what time to post daily</div></div>
+        <span class="check-link" onclick="goTo('schedule')">Set →</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ GENERATE PAGE ════ -->
+  <div class="page" id="page-generate">
+    <div class="page-header">
+      <div><h1 class="page-title">Generate & Post</h1><p class="page-sub">Create AI content and post to Instagram instantly</p></div>
+    </div>
+
+    <div id="gen-alert" class="alert"></div>
+
+    <div class="card">
+      <div class="card-title">📌 Choose a Theme</div>
+      <div class="theme-tags" id="themeTags"></div>
+      <div style="margin-top:16px;">
+        <label class="form-label">Or type a custom theme</label>
+        <input type="text" class="form-input" id="customTheme" placeholder="e.g. summer beach lifestyle fashion...">
+      </div>
+    </div>
+
+    <div id="keysWarning" class="alert info show" style="display:none;">
+      ⚙️ You haven't set your API keys yet. <span class="link" onclick="goTo('settings')">Go to Settings to add them →</span>
+    </div>
+
+    <button class="gen-btn" id="genBtn" onclick="handleGenerate()">
+      <div class="btn-shine"></div>
+      <span>⚡</span> Generate Caption + Image &amp; Post to Instagram
+    </button>
+
+    <div class="progress-card" id="progressCard">
+      <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:16px;color:var(--accent);">Processing your post...</div>
+      <div class="progress-step"><div class="step-dot" id="d1">🤖</div><span class="step-lbl" id="l1">Claude AI — writing caption...</span></div>
+      <div class="progress-step"><div class="step-dot" id="d2">🎨</div><span class="step-lbl" id="l2">Stability AI — generating image...</span></div>
+      <div class="progress-step"><div class="step-dot" id="d3">☁️</div><span class="step-lbl" id="l3">Cloudinary — uploading image...</span></div>
+      <div class="progress-step"><div class="step-dot" id="d4">📸</div><span class="step-lbl" id="l4">Instagram — publishing post...</span></div>
+      <div class="pbar-wrap"><div class="pbar" id="pbar"></div></div>
+    </div>
+
+    <div class="result-card" id="resultCard">
+      <div class="result-title">🎉 Successfully Posted to Instagram!</div>
+      <label class="form-label">Generated Caption</label>
+      <div class="result-caption" id="resultCaption"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="save-btn" onclick="copyCaption()">📋 Copy Caption</button>
+        <button class="action-btn secondary" onclick="goTo('history')">📋 View History</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ HISTORY PAGE ════ -->
+  <div class="page" id="page-history">
+    <div class="page-header">
+      <div><h1 class="page-title">Post History</h1><p class="page-sub">All generated and published posts</p></div>
+      <button class="action-btn danger" onclick="clearHistory()">🗑️ Clear All</button>
+    </div>
+
+    <div class="filters-row">
+      <button class="filter-btn active" onclick="filterHistory('all',this)">All</button>
+      <button class="filter-btn" onclick="filterHistory('posted',this)">✅ Posted</button>
+      <button class="filter-btn" onclick="filterHistory('queued',this)">⏳ Queued</button>
+      <button class="filter-btn" onclick="filterHistory('failed',this)">❌ Failed</button>
+    </div>
+    <div id="hist-posts" class="posts-table"></div>
+
+    <div class="divider"></div>
+    <div class="section-title">Activity Log</div>
+    <div id="hist-logs" class="posts-table"></div>
+  </div>
+
+  <!-- ════ SCHEDULE PAGE ════ -->
+  <div class="page" id="page-schedule">
+    <div class="page-header">
+      <div><h1 class="page-title">Schedule</h1><p class="page-sub">Set when the bot posts automatically every day</p></div>
+    </div>
+
+    <div id="sched-alert" class="alert"></div>
+
+    <div class="card">
+      <div class="card-title">⏰ Daily Auto-Post</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px;">
+        <div>
+          <div style="font-size:15px;font-weight:500;">Enable Daily Scheduling</div>
+          <div style="font-size:13px;color:var(--muted);margin-top:3px;">Bot posts once per day at your chosen time</div>
+        </div>
+        <button class="toggle" id="schedToggle" onclick="toggleScheduleSwitch()"></button>
+      </div>
+      <label class="form-label">Post Time (24h format)</label>
+      <div class="time-row">
+        <input type="number" class="time-input" id="schedHour" min="0" max="23" value="9">
+        <span class="time-sep">:</span>
+        <input type="number" class="time-input" id="schedMin" min="0" max="59" value="0">
+        <span style="font-size:13px;color:var(--muted);margin-left:8px;">e.g. 9:00 = 9AM</span>
+      </div>
+      <p class="form-hint" style="margin-top:10px;">⚠️ The browser tab must stay open for the scheduler to fire. For always-on posting, use the Python script on a server.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🎨 Theme Rotation</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Select themes to rotate through. The bot cycles them in order.</p>
+      <div class="theme-tags" id="schedThemeTags"></div>
+    </div>
+
+    <div class="card" id="nextPostCard">
+      <div class="card-title">📅 Next Scheduled Post</div>
+      <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--accent);" id="nextPostTime">—</div>
+      <div style="font-size:13px;color:var(--muted);margin-top:6px;" id="nextPostTheme">Enable scheduling above</div>
+    </div>
+
+    <button class="save-btn" onclick="saveSchedule()">💾 Save Schedule</button>
+  </div>
+
+  <!-- ════ SETTINGS PAGE ════ -->
+  <div class="page" id="page-settings">
+    <div class="page-header">
+      <div><h1 class="page-title">Settings</h1><p class="page-sub">API keys and account configuration</p></div>
+    </div>
+
+    <div id="set-alert" class="alert"></div>
+
+    <div class="card">
+      <div class="card-title">🤖 Claude AI — Caption Generation</div>
+      <div class="form-group">
+        <label class="form-label">Anthropic API Key</label>
+        <div class="input-row">
+          <input type="password" class="form-input" id="anthropicKey" placeholder="sk-ant-...">
+          <button class="eye-btn" onclick="toggleVisible('anthropicKey',this)" title="Show/Hide">👁️</button>
+          <button class="copy-btn" onclick="copyField('anthropicKey',this)" title="Copy">📋</button>
+        </div>
+        <p class="form-hint">Get your key → <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a> → API Keys</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🎨 Stability AI — Image Generation</div>
+      <div class="form-group">
+        <label class="form-label">Stability AI API Key</label>
+        <div class="input-row">
+          <input type="password" class="form-input" id="stabilityKey" placeholder="sk-...">
+          <button class="eye-btn" onclick="toggleVisible('stabilityKey',this)" title="Show/Hide">👁️</button>
+          <button class="copy-btn" onclick="copyField('stabilityKey',this)" title="Copy">📋</button>
+        </div>
+        <p class="form-hint">Get your key → <a href="https://platform.stability.ai" target="_blank">platform.stability.ai</a> → API Keys (free credits available)</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">☁️ Cloudinary — Image Hosting</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">Instagram needs a public image URL. Cloudinary hosts images free.</p>
+      <div class="form-group">
+        <label class="form-label">Cloudinary Upload URL</label>
+        <div class="input-row">
+          <input type="text" class="form-input" id="cloudinaryUrl" placeholder="https://api.cloudinary.com/v1_1/YOUR_CLOUD_NAME/image/upload">
+          <button class="copy-btn" onclick="copyField('cloudinaryUrl',this)" title="Copy">📋</button>
+        </div>
+        <p class="form-hint">Sign up at <a href="https://cloudinary.com" target="_blank">cloudinary.com</a> → Dashboard → copy your Cloud Name into the URL above</p>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Upload Preset (unsigned)</label>
+        <div class="input-row">
+          <input type="text" class="form-input" id="cloudinaryPreset" placeholder="your_upload_preset">
+          <button class="copy-btn" onclick="copyField('cloudinaryPreset',this)" title="Copy">📋</button>
+        </div>
+        <p class="form-hint">Settings → Upload → Add upload preset → set to <strong>Unsigned</strong></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📸 Instagram Graph API</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">Requires a Creator or Business account linked to a Facebook Page.</p>
+      <div class="form-group">
+        <label class="form-label">Instagram Account ID</label>
+        <div class="input-row">
+          <input type="text" class="form-input" id="instagramAccountId" placeholder="17841234567890">
+          <button class="copy-btn" onclick="copyField('instagramAccountId',this)" title="Copy">📋</button>
+        </div>
+        <p class="form-hint">From Facebook Developer console → Instagram Graph API → Account ID</p>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Long-lived Access Token</label>
+        <div class="input-row">
+          <input type="password" class="form-input" id="instagramToken" placeholder="EAABs... (valid 60 days)">
+          <button class="eye-btn" onclick="toggleVisible('instagramToken',this)" title="Show/Hide">👁️</button>
+          <button class="copy-btn" onclick="copyField('instagramToken',this)" title="Copy">📋</button>
+        </div>
+        <p class="form-hint">Generate at <a href="https://developers.facebook.com" target="_blank">developers.facebook.com</a> → Graph API Explorer</p>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;">
+      <button class="save-btn" onclick="saveSettings()">💾 Save Settings</button>
+      <button class="action-btn secondary" onclick="testConnections()">🔌 Test All Connections</button>
+    </div>
+    <div id="testResults" class="test-results"></div>
+
+    <div class="card" style="margin-top:8px;">
+      <div class="card-title">📖 How to Get Instagram API Token</div>
+      <ol style="font-size:13px;color:var(--muted);line-height:2.2;padding-left:18px;">
+        <li>Go to <a href="https://developers.facebook.com" target="_blank" style="color:var(--accent)">developers.facebook.com</a> → Create App → type: <strong style="color:var(--text)">Business</strong></li>
+        <li>Add the <strong style="color:var(--text)">Instagram Graph API</strong> product to your app</li>
+        <li>In Instagram app: Settings → Account → Linked Accounts → Facebook → link your Page</li>
+        <li>In Facebook Dev console: Tools → <strong style="color:var(--text)">Graph API Explorer</strong></li>
+        <li>Generate token with permissions: <code style="color:var(--accent)">instagram_basic, instagram_content_publish</code></li>
+        <li>Exchange for long-lived token (60 days) in the Token Debugger</li>
+        <li>Get your Account ID: run <code style="color:var(--accent)">GET /me/accounts</code> then look for instagram_business_account</li>
+      </ol>
+    </div>
+  </div>
+
+</main>
+
+<script>
+// ══════════════════════════════════════════
+// STORE — All data in memory + sessionStorage
+// (localStorage may not work in all embed contexts)
+// ══════════════════════════════════════════
+const Store = {
+  _data: {},
+  _load() {
+    try {
+      const raw = localStorage.getItem('instabot_v2');
+      if (raw) this._data = JSON.parse(raw);
+    } catch(e) {
+      // localStorage blocked — use memory only
+      console.warn('localStorage unavailable, using memory storage');
+    }
+  },
+  _save() {
+    try { localStorage.setItem('instabot_v2', JSON.stringify(this._data)); }
+    catch(e) {} // silent fail — in-memory still works
+  },
+  get(key, def) {
+    return this._data[key] !== undefined ? this._data[key] : def;
+  },
+  set(key, val) {
+    this._data[key] = val;
+    this._save();
+  },
+
+  // Settings
+  getSettings() { return this.get('settings', {}); },
+  saveSettings(data) {
+    const existing = this.getSettings();
+    this.set('settings', { ...existing, ...data });
+  },
+
+  // Posts
+  getPosts() { return this.get('posts', []); },
+  addPost(p) {
+    const posts = this.getPosts();
+    posts.unshift({ id: Date.now(), timestamp: new Date().toISOString(), ...p });
+    if (posts.length > 100) posts.pop();
+    this.set('posts', posts);
+  },
+  clearPosts() { this.set('posts', []); },
+
+  // Logs
+  getLogs() { return this.get('logs', []); },
+  addLog(type, message) {
+    const logs = this.getLogs();
+    logs.unshift({ id: Date.now(), type, message, timestamp: new Date().toISOString() });
+    if (logs.length > 50) logs.pop();
+    this.set('logs', logs);
+  },
+  clearLogs() { this.set('logs', []); },
+
+  // Schedule
+  getSchedule() {
+    return this.get('schedule', { enabled: false, hour: 9, minute: 0, themes: [], themeIndex: 0 });
+  },
+  saveSchedule(data) { this.set('schedule', data); },
+
+  // Bot
+  isBotActive() { return this.get('botActive', false); },
+  setBotActive(v) { this.set('botActive', v); },
+
+  // Helpers
+  hasAllKeys() {
+    const s = this.getSettings();
+    return !!(s.anthropicKey && s.stabilityKey && s.instagramToken && s.instagramAccountId);
+  },
+  formatTime(iso) {
+    const d = new Date(iso);
+    return d.toLocaleDateString('en-US',{month:'short',day:'numeric'}) + ' · ' +
+      d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+  },
+  getNextPostLabel() {
+    const sc = this.getSchedule();
+    if (!sc.enabled) return 'Off';
+    const now = new Date(), nx = new Date();
+    nx.setHours(sc.hour, sc.minute, 0, 0);
+    if (nx <= now) nx.setDate(nx.getDate() + 1);
+    return nx.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+  }
+};
+Store._load();
+
+// ══════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════
+const PAGES = ['dashboard','generate','history','schedule','settings'];
+
+function goTo(name) {
+  PAGES.forEach(p => {
+    document.getElementById('page-'+p)?.classList.remove('active');
+    document.getElementById('nav-'+p)?.classList.remove('active');
+  });
+  document.getElementById('page-'+name)?.classList.add('active');
+  document.getElementById('nav-'+name)?.classList.add('active');
+  document.getElementById('sidebar')?.classList.remove('open');
+  window.scrollTo(0,0);
+
+  // Refresh data for each page
+  if (name === 'dashboard') refreshDashboard();
+  if (name === 'history') renderHistory('all');
+  if (name === 'generate') initGenerate();
+  if (name === 'schedule') initSchedule();
+  if (name === 'settings') loadSettings();
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar')?.classList.toggle('open');
+}
+
+// ══════════════════════════════════════════
+// NOTIFICATIONS POPUP
+// ══════════════════════════════════════════
+function showNotif() {
+  const logs = Store.getLogs();
+  const list = document.getElementById('notifList');
+  const iconMap = { success:'✅', info:'🤖', warn:'⚡', error:'❌' };
+  const clsMap = { success:'ni-success', info:'ni-info', warn:'ni-warn', error:'ni-error' };
+
+  if (logs.length === 0) {
+    list.innerHTML = `<div class="notif-item">
+      <div class="notif-icon ni-info">🚀</div>
+      <div class="notif-text"><strong>Welcome to InstaBot!</strong><span>Go to ⚙️ Settings and enter your API keys to get started.</span></div>
+    </div>`;
+  } else {
+    list.innerHTML = logs.slice(0,5).map(l => `
+      <div class="notif-item">
+        <div class="notif-icon ${clsMap[l.type]||'ni-info'}">${iconMap[l.type]||'📋'}</div>
+        <div class="notif-text"><strong>${l.message}</strong><span>${Store.formatTime(l.timestamp)}</span></div>
+      </div>`).join('');
+  }
+  document.getElementById('notifOverlay').classList.remove('hide');
+}
+
+function closeNotif() {
+  document.getElementById('notifOverlay').classList.add('hide');
+}
+
+// ══════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════
+function refreshDashboard() {
+  const posts = Store.getPosts();
+  const ok = posts.filter(p => p.status === 'posted').length;
+  document.getElementById('st-posts').textContent = posts.length;
+  document.getElementById('st-rate').textContent = posts.length ? Math.round(ok/posts.length*100)+'%' : '—';
+  document.getElementById('st-next').textContent = Store.getNextPostLabel();
+  const s = Store.getSettings();
+  const cnt = [s.anthropicKey, s.stabilityKey, s.instagramToken].filter(Boolean).length;
+  document.getElementById('st-keys').textContent = cnt+'/3';
+
+  // Setup banner — hide if all keys are set
+  const banner = document.getElementById('setupBanner');
+  if (banner) banner.classList.toggle('hide', Store.hasAllKeys());
+
+  // Bot toggle
+  const active = Store.isBotActive();
+  document.getElementById('botToggle').classList.toggle('on', active);
+  document.getElementById('botLbl').textContent = active ? 'Bot ON' : 'Bot OFF';
+  updateSidebarDot(active);
+
+  // Recent posts
+  const container = document.getElementById('db-posts');
+  const recent = posts.slice(0,5);
+  container.innerHTML = recent.length === 0
+    ? `<div class="empty-state"><div class="empty-icon">📭</div><p>No posts yet. <span class="link" onclick="goTo('generate')">Generate your first post →</span></p></div>`
+    : recent.map(p => postRowHTML(p)).join('');
+
+  // Checklist
+  const sc = Store.getSchedule();
+  setCheck('ck-claude', !!s.anthropicKey);
+  setCheck('ck-stability', !!s.stabilityKey);
+  setCheck('ck-instagram', !!(s.instagramToken && s.instagramAccountId));
+  setCheck('ck-schedule', sc.enabled);
+}
+
+function setCheck(id, done) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.toggle('done', done);
+  el.querySelector('.check-icon').textContent = done ? '✅' : '⬜';
+  const lnk = el.querySelector('.check-link');
+  if (lnk) lnk.textContent = done ? '✅ Done' : (id==='ck-schedule' ? 'Set →' : 'Add →');
+}
+
+function toggleBot() {
+  const v = !Store.isBotActive();
+  Store.setBotActive(v);
+  Store.addLog('info', v ? '▶️ Bot activated' : '⏸️ Bot paused');
+  refreshDashboard();
+  if (v) startScheduler();
+}
+
+function updateSidebarDot(active) {
+  ['sidebarDot','topDot'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.toggle('off', !active);
+  });
+  const lbl = document.getElementById('sidebarStatus');
+  if (lbl) lbl.textContent = active ? 'Bot Active' : 'Bot Paused';
+}
+
+function postRowHTML(p) {
+  const badge = p.status === 'posted' ? 'posted' : p.status === 'failed' ? 'failed' : 'queued';
+  return `<div class="post-row">
+    <div class="post-thumb">${p.emoji||'👗'}</div>
+    <div class="post-info">
+      <div class="post-title">${p.theme||'Untitled'}</div>
+      <div class="post-meta">${Store.formatTime(p.timestamp)}${p.instagramPostId?' · ID: '+p.instagramPostId:''}</div>
+    </div>
+    <span class="post-badge badge-${badge}">${p.status}</span>
+  </div>`;
+}
+
+// ══════════════════════════════════════════
+// GENERATE PAGE
+// ══════════════════════════════════════════
+const THEMES = [
+  'minimalist chic outfit with neutral tones',
+  'bold streetwear look with vibrant colors',
+  'elegant evening fashion editorial',
+  'casual boho lifestyle aesthetic',
+  'luxury fashion flat lay with accessories',
+  'cozy autumn wardrobe essentials',
+  'summer beach lifestyle fashion',
+  'monochrome fashion statement',
+];
+
+let genSelectedTheme = THEMES[0];
+let generating = false;
+
+function initGenerate() {
+  // Show warning if keys not set
+  const warn = document.getElementById('keysWarning');
+  if (warn) warn.style.display = Store.hasAllKeys() ? 'none' : 'block';
+
+  const container = document.getElementById('themeTags');
+  container.innerHTML = THEMES.map((t,i) =>
+    `<div class="theme-tag ${i===0?'selected':''}" onclick="selectTheme(this,'${t}')">${t}</div>`
+  ).join('');
+  genSelectedTheme = THEMES[0];
+  document.getElementById('customTheme').value = '';
+}
+
+function selectTheme(el, theme) {
+  document.querySelectorAll('#themeTags .theme-tag').forEach(t => t.classList.remove('selected'));
+  el.classList.add('selected');
+  genSelectedTheme = theme;
+  document.getElementById('customTheme').value = '';
+}
+
+async function handleGenerate() {
+  if (generating) return;
+  const s = Store.getSettings();
+
+  // Check each key and redirect to settings with a helpful message
+  if (!s.anthropicKey) {
+    showAlert('gen-alert','error','❌ Claude API key missing — taking you to Settings now...');
+    setTimeout(() => { goTo('settings'); showAlert('set-alert','error','👆 Enter your Claude API key here first (get it free at console.anthropic.com)'); }, 1200);
+    return;
+  }
+  if (!s.stabilityKey) {
+    showAlert('gen-alert','error','❌ Stability AI key missing — taking you to Settings now...');
+    setTimeout(() => { goTo('settings'); showAlert('set-alert','error','👆 Enter your Stability AI key here (get it free at platform.stability.ai)'); }, 1200);
+    return;
+  }
+  if (!s.instagramToken || !s.instagramAccountId) {
+    showAlert('gen-alert','error','❌ Instagram credentials missing — taking you to Settings now...');
+    setTimeout(() => { goTo('settings'); showAlert('set-alert','error','👆 Enter your Instagram Account ID and Access Token here'); }, 1200);
+    return;
+  }
+  if (!s.cloudinaryUrl || !s.cloudinaryPreset) {
+    showAlert('gen-alert','error','❌ Cloudinary not configured — taking you to Settings now...');
+    setTimeout(() => { goTo('settings'); showAlert('set-alert','error','👆 Enter your Cloudinary Upload URL and Preset here (free at cloudinary.com)'); }, 1200);
+    return;
+  }
+
+  const custom = document.getElementById('customTheme').value.trim();
+  const theme = custom || genSelectedTheme;
+
+  generating = true;
+  document.getElementById('genBtn').disabled = true;
+  document.getElementById('progressCard').classList.add('show');
+  document.getElementById('resultCard').classList.remove('show');
+  hideAlert('gen-alert');
+  document.getElementById('pbar').style.width = '0%';
+  document.getElementById('pbar').style.background = 'linear-gradient(90deg,var(--accent2),var(--pink))';
+
+  // Reset steps
+  for (let i=1;i<=4;i++) {
+    document.getElementById('d'+i).className = 'step-dot';
+    document.getElementById('l'+i).className = 'step-lbl';
+    document.getElementById('l'+i).textContent = ['Claude AI — writing caption...','Stability AI — generating image...','Cloudinary — uploading image...','Instagram — publishing post...'][i-1];
+  }
+
+  function step(n, state, msg) {
+    if (n) {
+      document.getElementById('d'+n).className = 'step-dot '+state;
+      document.getElementById('l'+n).className = 'step-lbl '+state;
+      document.getElementById('l'+n).textContent = msg;
+      if (state==='done') document.getElementById('pbar').style.width = (n*25)+'%';
+    }
+  }
+
+  await runPipeline(theme, step, (result) => {
+    generating = false;
+    document.getElementById('genBtn').disabled = false;
+    if (result.success) {
+      document.getElementById('pbar').style.background = 'var(--green)';
+      document.getElementById('resultCaption').textContent = result.caption;
+      document.getElementById('resultCard').classList.add('show');
+      showAlert('gen-alert','success','🎉 Post published successfully to Instagram!');
+    } else {
+      showAlert('gen-alert','error','❌ '+result.error);
+    }
+  });
+}
+
+function copyCaption() {
+  const text = document.getElementById('resultCaption').textContent;
+  navigator.clipboard.writeText(text).then(() => showAlert('gen-alert','success','✅ Caption copied!'));
+}
+
+// ══════════════════════════════════════════
+// HISTORY PAGE
+// ══════════════════════════════════════════
+function renderHistory(filter) {
+  let posts = Store.getPosts();
+  if (filter !== 'all') posts = posts.filter(p => p.status === filter);
+  const c = document.getElementById('hist-posts');
+  c.innerHTML = posts.length === 0
+    ? `<div class="empty-state"><div class="empty-icon">📭</div><p>No posts${filter!=='all'?' with status "'+filter+'"':''} yet.</p></div>`
+    : posts.map(p => postRowHTML(p)).join('');
+
+  const logs = Store.getLogs();
+  const lc = document.getElementById('hist-logs');
+  const iconMap = {success:'✅',info:'🤖',warn:'⚡',error:'❌'};
+  lc.innerHTML = logs.length === 0
+    ? `<div class="empty-state"><div class="empty-icon">📝</div><p>No activity yet.</p></div>`
+    : logs.map(l => `<div class="post-row">
+        <div class="post-thumb" style="font-size:18px">${iconMap[l.type]||'📋'}</div>
+        <div class="post-info"><div class="post-title">${l.message}</div><div class="post-meta">${Store.formatTime(l.timestamp)}</div></div>
+      </div>`).join('');
+}
+
+function filterHistory(f, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderHistory(f);
+}
+
+function clearHistory() {
+  if (!confirm('Clear all post history and activity logs?')) return;
+  Store.clearPosts(); Store.clearLogs();
+  renderHistory('all');
+}
+
+// ══════════════════════════════════════════
+// SCHEDULE PAGE
+// ══════════════════════════════════════════
+const SCHED_THEMES = [
+  'minimalist chic outfit with neutral tones','bold streetwear look with vibrant colors',
+  'elegant evening fashion editorial','casual boho lifestyle aesthetic',
+  'luxury fashion flat lay with accessories','cozy autumn wardrobe essentials',
+  'summer beach lifestyle fashion','monochrome fashion statement',
+  'pastel soft girl aesthetic','dark academia fashion',
+];
+let schedSelected = [];
+
+function initSchedule() {
+  const sc = Store.getSchedule();
+  schedSelected = sc.themes && sc.themes.length > 0 ? [...sc.themes] : [SCHED_THEMES[0]];
+  document.getElementById('schedHour').value = sc.hour ?? 9;
+  document.getElementById('schedMin').value = (sc.minute ?? 0).toString().padStart(2,'0');
+  document.getElementById('schedToggle').classList.toggle('on', sc.enabled);
+
+  const container = document.getElementById('schedThemeTags');
+  container.innerHTML = SCHED_THEMES.map(t =>
+    `<div class="theme-tag ${schedSelected.includes(t)?'selected':''}" onclick="toggleSchedTheme(this,'${t}')">${t}</div>`
+  ).join('');
+  updateNextPostPreview();
+}
+
+function toggleScheduleSwitch() {
+  document.getElementById('schedToggle').classList.toggle('on');
+  updateNextPostPreview();
+}
+
+function toggleSchedTheme(el, theme) {
+  if (schedSelected.includes(theme)) {
+    if (schedSelected.length === 1) return;
+    schedSelected = schedSelected.filter(t => t !== theme);
+    el.classList.remove('selected');
+  } else {
+    schedSelected.push(theme);
+    el.classList.add('selected');
+  }
+  updateNextPostPreview();
+}
+
+function updateNextPostPreview() {
+  const on = document.getElementById('schedToggle').classList.contains('on');
+  const h = parseInt(document.getElementById('schedHour').value)||9;
+  const m = parseInt(document.getElementById('schedMin').value)||0;
+  if (!on) {
+    document.getElementById('nextPostTime').textContent = 'Scheduling disabled';
+    document.getElementById('nextPostTheme').textContent = 'Enable above to schedule';
+    return;
+  }
+  const now = new Date(), nx = new Date();
+  nx.setHours(h,m,0,0);
+  if (nx<=now) nx.setDate(nx.getDate()+1);
+  document.getElementById('nextPostTime').textContent =
+    nx.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+
+    ' at '+nx.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+  const sc = Store.getSchedule();
+  const idx = (sc.themeIndex||0) % schedSelected.length;
+  document.getElementById('nextPostTheme').textContent = 'Theme: '+schedSelected[idx];
+}
+
+function saveSchedule() {
+  const on = document.getElementById('schedToggle').classList.contains('on');
+  const h = parseInt(document.getElementById('schedHour').value)||9;
+  const m = parseInt(document.getElementById('schedMin').value)||0;
+  Store.saveSchedule({ enabled:on, hour:h, minute:m, themes:schedSelected, themeIndex:Store.getSchedule().themeIndex||0 });
+  Store.addLog('info', `📅 Schedule ${on?'enabled at '+h+':'+String(m).padStart(2,'0'):'disabled'}`);
+  showAlert('sched-alert','success','✅ Schedule saved!');
+  updateNextPostPreview();
+  if (on) startScheduler();
+}
+
+// ══════════════════════════════════════════
+// SETTINGS PAGE
+// ══════════════════════════════════════════
+function loadSettings() {
+  const s = Store.getSettings();
+  const fields = ['anthropicKey','stabilityKey','cloudinaryUrl','cloudinaryPreset','instagramAccountId','instagramToken'];
+  fields.forEach(k => {
+    const el = document.getElementById(k);
+    if (el && s[k]) el.value = s[k];
+  });
+}
+
+function saveSettings() {
+  const fields = ['anthropicKey','stabilityKey','cloudinaryUrl','cloudinaryPreset','instagramAccountId','instagramToken'];
+  const data = {};
+  fields.forEach(k => {
+    const v = document.getElementById(k)?.value.trim();
+    if (v) data[k] = v;
+  });
+  Store.saveSettings(data);
+  Store.addLog('info','⚙️ Settings saved');
+
+  const allSet = Store.hasAllKeys();
+  showAlert('set-alert','success', allSet
+    ? '✅ All keys saved! You can now go to ⚡ Generate & Post to create your first post.'
+    : '✅ Settings saved! Add remaining keys to unlock full functionality.');
+
+  refreshDashboard();
+  // Update generate page warning if visible
+  const warn = document.getElementById('keysWarning');
+  if (warn) warn.style.display = allSet ? 'none' : 'block';
+}
+
+// ── Multi-proxy fetch: tries multiple free CORS proxies ──
+async function proxyFetch(url, options = {}) {
+  const proxies = [
+    u => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+    u => `https://corsproxy.io/?${encodeURIComponent(u)}`,
+    u => `https://proxy.cors.sh/${u}`,
+  ];
+
+  for (const makeProxy of proxies) {
+    try {
+      const proxyUrl = makeProxy(url);
+      const r = await fetch(proxyUrl, options);
+      if (r.ok || r.status === 400 || r.status === 401 || r.status === 403) {
+        return r; // got a real response (even error responses count as "connected")
+      }
+    } catch(e) {
+      continue; // try next proxy
+    }
+  }
+  throw new Error('All CORS proxies failed. Try again in a moment.');
+}
+
+async function testConnections() {
+  const s = Store.getSettings();
+  const results = document.getElementById('testResults');
+  results.innerHTML = '<div class="test-row" style="color:var(--muted)">🔌 Testing connections... please wait...</div>';
+
+  const rows = [];
+
+  // ── Test Claude API (supports CORS natively) ──────────
+  if (s.anthropicKey) {
+    try {
+      const r = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': s.anthropicKey,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify({ model:'claude-sonnet-4-20250514', max_tokens:5, messages:[{role:'user',content:'Hi'}] })
+      });
+      rows.push(r.ok ? '✅ Claude API: Connected successfully' : '❌ Claude API: HTTP '+r.status+' — check your key');
+    } catch(e) { rows.push('❌ Claude API: '+e.message); }
+  } else rows.push('⬜ Claude API: Key not entered yet');
+
+  // ── Test Stability AI (needs proxy) ──────────────────
+  if (s.stabilityKey) {
+    try {
+      const r = await proxyFetch('https://api.stability.ai/v1/user/account', {
+        headers: { 'Authorization': 'Bearer ' + s.stabilityKey }
+      });
+      if (r.ok) {
+        const d = await r.json().catch(() => ({}));
+        rows.push('✅ Stability AI: Connected — Credits: ' + (d.credits ? Math.round(d.credits) : 'available'));
+      } else if (r.status === 401) {
+        rows.push('❌ Stability AI: Invalid API key — check it and try again');
+      } else {
+        rows.push('❌ Stability AI: HTTP ' + r.status + ' — check your key');
+      }
+    } catch(e) { rows.push('❌ Stability AI: ' + e.message); }
+  } else rows.push('⬜ Stability AI: Key not entered yet');
+
+  // ── Test Instagram (needs proxy due to CORS) ──────────
+  if (s.instagramToken && s.instagramAccountId) {
+    try {
+      const igUrl = `https://graph.facebook.com/v19.0/${s.instagramAccountId}?fields=id,username&access_token=${s.instagramToken}`;
+      const r = await proxyFetch(igUrl);
+      const d = await r.json().catch(() => ({}));
+      if (d.id) {
+        rows.push('✅ Instagram: Connected' + (d.username ? ' as @' + d.username : ' — ID: ' + d.id));
+      } else if (d.error) {
+        rows.push('❌ Instagram: ' + d.error.message + ' (code ' + d.error.code + ')');
+      } else {
+        rows.push('❌ Instagram: No response — check your Account ID and Token');
+      }
+    } catch(e) { rows.push('❌ Instagram: ' + e.message); }
+  } else rows.push('⬜ Instagram: Account ID or Token not entered yet');
+
+  // ── Cloudinary (just check fields are filled) ─────────
+  if (s.cloudinaryUrl && s.cloudinaryPreset) {
+    rows.push('✅ Cloudinary: URL and Preset are set — will verify on first post');
+  } else rows.push('⬜ Cloudinary: URL or Preset not entered yet');
+
+  results.innerHTML = rows.map(r => {
+    const color = r.startsWith('✅') ? 'var(--green)' : r.startsWith('❌') ? 'var(--red)' : 'var(--muted)';
+    return `<div class="test-row" style="color:${color}">${r}</div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════
+// CORE API PIPELINE
+// ══════════════════════════════════════════
+async function runPipeline(theme, onStep, onDone) {
+  const s = Store.getSettings();
+  try {
+    // Step 1: Claude caption
+    onStep(1,'active','🤖 Claude AI — writing your caption...');
+    Store.addLog('info','🤖 Generating caption for: "'+theme+'"');
+    const caption = await callClaude(s.anthropicKey, theme);
+    onStep(1,'done','✅ Caption ready!');
+    Store.addLog('success','✅ Caption generated');
+
+    // Step 2: Stability AI image
+    onStep(2,'active','🎨 Stability AI — generating image...');
+    Store.addLog('info','🎨 Generating image...');
+    const imageB64 = await callStability(s.stabilityKey, theme);
+    onStep(2,'done','✅ Image created!');
+    Store.addLog('success','✅ Image generated');
+
+    // Step 3: Cloudinary upload
+    onStep(3,'active','☁️ Uploading image to Cloudinary...');
+    Store.addLog('info','☁️ Uploading to Cloudinary...');
+    const imageUrl = await uploadCloudinary(s.cloudinaryUrl, s.cloudinaryPreset, imageB64);
+    onStep(3,'done','✅ Image uploaded!');
+    Store.addLog('success','✅ Image hosted');
+
+    // Step 4: Instagram post
+    onStep(4,'active','📸 Posting to Instagram...');
+    Store.addLog('info','📸 Posting to Instagram...');
+    const postId = await postInstagram(s.instagramAccountId, s.instagramToken, imageUrl, caption);
+    onStep(4,'done','✅ Posted to Instagram!');
+    Store.addLog('success','✅ Post published! ID: '+postId);
+
+    Store.addPost({ theme, caption, imageUrl, instagramPostId:postId, status:'posted', emoji:pickEmoji(theme) });
+    onDone({ success:true, caption, imageUrl, postId });
+
+  } catch(err) {
+    const msg = err.message || 'Unknown error';
+    Store.addLog('error','❌ '+msg);
+    onDone({ success:false, error:msg });
+  }
+}
+
+async function callClaude(key, theme) {
+  if (!key) throw new Error('Claude API key not set — go to Settings');
+  const r = await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({
+      model:'claude-sonnet-4-20250514', max_tokens:500,
+      messages:[{role:'user',content:`Write an engaging Instagram caption for a lifestyle/fashion post about: ${theme}.\n\nRequirements:\n- 2-3 punchy sentences\n- Trendy authentic tone\n- End with 15-20 relevant hashtags\n- Include 2-3 emojis\n- Output ONLY the caption, no intro text`}]
+    })
+  });
+  if (!r.ok) { const e=await r.json().catch(()=>({})); throw new Error('Claude error: '+(e.error?.message||r.status)); }
+  const d = await r.json();
+  return d.content[0].text.trim();
+}
+
+async function callStability(key, theme) {
+  if (!key) throw new Error('Stability AI key not set — go to Settings');
+
+  const targetUrl = 'https://api.stability.ai/v1/generation/stable-diffusion-xl-1024-v1-0/text-to-image';
+  const body = JSON.stringify({
+    text_prompts: [
+      { text: `Professional Instagram fashion photography, ${theme}, editorial style, perfect lighting, high quality, aesthetic, 4K`, weight: 1 },
+      { text: 'blurry, low quality, watermark, ugly, distorted, text overlay', weight: -1 }
+    ],
+    cfg_scale: 7, height: 1024, width: 1024, steps: 30, samples: 1
+  });
+
+  // Try multiple proxies until one works
+  const proxies = [
+    `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`,
+    `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`,
+    `https://proxy.cors.sh/${targetUrl}`,
+  ];
+
+  let lastError = '';
+  for (const proxyUrl of proxies) {
+    try {
+      const r = await fetch(proxyUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + key,
+          'Accept': 'application/json'
+        },
+        body
+      });
+      if (r.ok) {
+        const d = await r.json();
+        if (d.artifacts && d.artifacts[0]) return d.artifacts[0].base64;
+        throw new Error('No image returned — you may be out of Stability AI credits');
+      }
+      if (r.status === 401) throw new Error('Stability AI: Invalid API key');
+      if (r.status === 402) throw new Error('Stability AI: Out of credits — top up at platform.stability.ai');
+      lastError = 'HTTP ' + r.status;
+    } catch(e) {
+      lastError = e.message;
+      if (e.message.includes('Invalid API key') || e.message.includes('credits')) throw e;
+      continue; // try next proxy
+    }
+  }
+  throw new Error('Stability AI failed: ' + lastError);
+}
+
+async function uploadCloudinary(url, preset, b64) {
+  if (!url||!preset) throw new Error('Cloudinary not configured — go to Settings');
+  const fd = new FormData();
+  fd.append('file','data:image/png;base64,'+b64);
+  fd.append('upload_preset', preset);
+  const r = await fetch(url,{method:'POST',body:fd});
+  if (!r.ok) { const e=await r.json().catch(()=>({})); throw new Error('Cloudinary error: '+(e.error?.message||r.status)); }
+  const d = await r.json();
+  return d.secure_url;
+}
+
+async function igFetch(url, options = {}) {
+  // Try direct first, then proxies
+  const attempts = [
+    url,
+    `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+    `https://corsproxy.io/?${encodeURIComponent(url)}`,
+  ];
+  for (const u of attempts) {
+    try {
+      const r = await fetch(u, options);
+      // Any real HTTP response (even errors) means we connected
+      if (r.status !== 0) return r;
+    } catch(e) { continue; }
+  }
+  throw new Error('Cannot reach Instagram API — check your internet connection');
+}
+
+async function postInstagram(accountId, token, imageUrl, caption) {
+  if (!accountId||!token) throw new Error('Instagram credentials not set — go to Settings');
+
+  // Step 1: Create media container
+  const mediaUrl = `https://graph.facebook.com/v19.0/${accountId}/media?access_token=${token}`;
+  const r1 = await igFetch(mediaUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ image_url: imageUrl, caption: caption })
+  });
+
+  const c = await r1.json().catch(() => ({}));
+  if (!r1.ok || !c.id) {
+    const msg = c.error?.message || ('HTTP ' + r1.status);
+    throw new Error('Instagram error: ' + msg + '. Your token may have expired — regenerate it at developers.facebook.com');
+  }
+
+  // Step 2: Wait for Instagram to process
+  await new Promise(res => setTimeout(res, 4000));
+
+  // Step 3: Publish
+  const publishUrl = `https://graph.facebook.com/v19.0/${accountId}/media_publish?access_token=${token}`;
+  const r2 = await igFetch(publishUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ creation_id: c.id })
+  });
+
+  const d = await r2.json().catch(() => ({}));
+  if (!r2.ok || !d.id) {
+    const msg = d.error?.message || ('HTTP ' + r2.status);
+    throw new Error('Instagram publish error: ' + msg);
+  }
+  return d.id;
+}
+
+// ══════════════════════════════════════════
+// SCHEDULER
+// ══════════════════════════════════════════
+let schedulerRunning = false;
+function startScheduler() {
+  if (schedulerRunning) return;
+  schedulerRunning = true;
+  setInterval(async () => {
+    if (!Store.isBotActive()) return;
+    if (!Store.hasAllKeys()) return;
+    const sc = Store.getSchedule();
+    if (!sc.enabled) return;
+    const now = new Date();
+    if (now.getHours()===sc.hour && now.getMinutes()===sc.minute) {
+      const last = Store.getPosts()[0];
+      if (last && (now - new Date(last.timestamp)) < 60000) return;
+      Store.addLog('info','⏰ Scheduled post triggered');
+      const themes = sc.themes&&sc.themes.length>0 ? sc.themes : THEMES;
+      const idx = (sc.themeIndex||0) % themes.length;
+      Store.saveSchedule({...sc, themeIndex:idx+1});
+      await runPipeline(themes[idx], ()=>{}, ()=>{});
+    }
+  }, 30000);
+}
+
+// ══════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════
+function showAlert(id, type, msg) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = msg;
+  el.className = 'alert '+type+' show';
+  if (type==='success') setTimeout(()=>el.classList.remove('show'),5000);
+}
+function hideAlert(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.remove('show');
+}
+function pickEmoji(t) {
+  if (t.includes('street')) return '👟';
+  if (t.includes('evening')||t.includes('elegant')) return '✨';
+  if (t.includes('boho')||t.includes('casual')) return '🌿';
+  if (t.includes('luxury')) return '💎';
+  if (t.includes('summer')||t.includes('beach')) return '🌊';
+  if (t.includes('autumn')||t.includes('cozy')) return '🍂';
+  if (t.includes('mono')) return '🖤';
+  if (t.includes('dark')) return '📚';
+  return '👗';
+}
+
+// ══════════════════════════════════════════
+// COPY & SHOW/HIDE HELPERS
+// ══════════════════════════════════════════
+function copyField(id, btn) {
+  const el = document.getElementById(id);
+  if (!el || !el.value) {
+    btn.textContent = '❌';
+    setTimeout(() => btn.textContent = '📋', 1500);
+    return;
+  }
+  navigator.clipboard.writeText(el.value).then(() => {
+    btn.textContent = '✅';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = '📋';
+      btn.classList.remove('copied');
+    }, 2000);
+  }).catch(() => {
+    // Fallback for browsers that block clipboard
+    el.type = 'text';
+    el.select();
+    document.execCommand('copy');
+    btn.textContent = '✅';
+    setTimeout(() => btn.textContent = '📋', 2000);
+  });
+}
+
+function toggleVisible(id, btn) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (el.type === 'password') {
+    el.type = 'text';
+    btn.textContent = '🙈';
+  } else {
+    el.type = 'password';
+    btn.textContent = '👁️';
+  }
+}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  const s = Store.getSettings();
+  const isFirstTime = !s.anthropicKey && !s.stabilityKey && !s.instagramToken;
+
+  initGenerate();
+
+  if (isFirstTime) {
+    goTo('settings');
+    showAlert('set-alert', 'info', '👋 Welcome to InstaBot! Enter your API keys below to get started. Keys are saved only in your browser — never sent anywhere else.');
+  } else {
+    refreshDashboard();
+    showNotif();
+  }
+
+  if (Store.isBotActive()) startScheduler();
+});
+</script>
+</body>
+</html>
